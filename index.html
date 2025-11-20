@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Rincón del Café | Pedido Digital</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Firebase (Estructura lista) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        window.auth = getAuth(app);
+        window.db = getFirestore(app);
+        // Autenticación anónima para permitir el uso inmediato del pedido digital
+        signInAnonymously(window.auth).catch(console.error);
+    </script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'cafe-dark': '#3E2723', 
+                        'cafe-medium': '#8D6E63', 
+                        'cafe-light': '#D7CCC8', 
+                        'accent-gold': '#A1887F', 
+                        'bg-creamy': '#FAF8F5', 
+                    },
+                    fontFamily: {
+                        // Usando Inter como base, más fuentes clásicas
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600;700&display=swap');
+        
+        /* Estilos para la Landing Page (Versión Anterior/Simplificada) */
+        .hero-section {
+            /* Placeholder para un ambiente clásico y acogedor de café */
+            background-color: #3E2723;
+            background-image: url('https://placehold.co/1920x800/8D6E63/3E2723?text=Ambiente+Clasico+de+Cafe');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            padding-top: 8rem;
+        }
+        .hero-overlay {
+            background: rgba(62, 39, 35, 0.85); /* Oscurece la imagen para que el texto resalte */
+        }
+        .logo-circle {
+            width: 50px; height: 50px; border-radius: 50%; border: 2px solid #A1887F;
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+            box-shadow: 0 0 10px rgba(161, 136, 127, 0.5);
+        }
+        /* Scrollbar personalizado para el carrito */
+        .cart-scroll::-webkit-scrollbar { width: 6px; }
+        .cart-scroll::-webkit-scrollbar-track { background: #3E2723; }
+        .cart-scroll::-webkit-scrollbar-thumb { background: #A1887F; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-bg-creamy font-sans text-cafe-dark">
+
+    <!-- Navbar Principal (Se mantiene igual) -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-cafe-dark shadow-xl transition-all duration-300">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <div class="logo-circle">
+                    <img id="main-logo" src="uploaded:logo.jpg-f11af373-de13-4966-b619-78a366f4a738" 
+                        onerror="this.onerror=null; this.src='https://placehold.co/50x50/3E2723/A1887F?text=RC'" 
+                        alt="Logo" class="w-full h-full object-cover">
+                </div>
+                <span class="font-serif text-2xl text-accent-gold hidden sm:block">El Rincón del Café</span>
+            </div>
+            <div class="flex space-x-6 text-lg font-semibold">
+                <a href="#inicio" onclick="navigateHome(event, '#inicio')" class="text-white hover:text-accent-gold transition">Inicio</a>
+                <a href="#menu" onclick="navigateHome(event, '#menu')" class="text-white hover:text-accent-gold transition">Menú</a>
+                <a href="#contacto" onclick="navigateHome(event, '#contacto')" class="text-white hover:text-accent-gold transition">Contacto</a>
+                <button onclick="navigateTo('order')" class="bg-accent-gold text-cafe-dark px-3 py-1 rounded-full text-sm hover:bg-cafe-medium hover:text-white transition hidden md:inline-block">
+                    Pedido Digital
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- PÁGINA 1: LANDING (Modificada a versión simple) -->
+    <div id="landing-page" class="app-page">
+        <!-- Hero - INICIO -->
+        <section id="inicio" class="hero-section min-h-screen flex items-center justify-center">
+            <div class="hero-overlay absolute inset-0"></div>
+            <div class="container mx-auto px-6 py-20 relative z-10 text-center">
+                <h1 class="font-serif text-6xl md:text-8xl text-white mb-6 leading-tight">
+                    El Rincón del Café
+                </h1>
+                <h2 class="font-serif text-3xl md:text-4xl text-accent-gold mb-8">
+                    Calidad, Tradición y Productividad.
+                </h2>
+                <p class="text-cafe-light text-xl mb-10 max-w-2xl mx-auto">
+                    Disfruta de la mejor selección de café de origen colombiano en un ambiente diseñado para inspirar tu trabajo y tus momentos de calma.
+                </p>
+                <button onclick="navigateTo('order')" class="bg-accent-gold text-cafe-dark font-bold px-10 py-4 rounded-lg text-xl hover:bg-white transition shadow-lg transform hover:scale-105">
+                    <i class="fas fa-search mr-2"></i> Explorar Menú
+                </button>
+            </div>
+        </section>
+
+        <!-- Secciones de Contenido - MENÚ Teaser (Más simple) -->
+        <section id="menu" class="container mx-auto px-6 py-20 text-center">
+            <h2 class="font-serif text-5xl text-cafe-dark mb-12 border-b-2 border-cafe-medium inline-block pb-2">Nuestra Propuesta</h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Tarjeta 1: Café -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                    <i class="fas fa-coffee text-4xl text-accent-gold mb-3"></i>
+                    <h3 class="font-bold text-2xl text-cafe-dark mb-2">Café de Origen</h3>
+                    <p class="text-cafe-medium">Granos 100% colombianos, tostados a la perfección y preparados con pasión.</p>
+                </div>
+                <!-- Tarjeta 2: Snacks -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                    <i class="fas fa-cookie-bite text-4xl text-accent-gold mb-3"></i>
+                    <h3 class="font-bold text-2xl text-cafe-dark mb-2">Panadería Fresca</h3>
+                    <p class="text-cafe-medium">Desde buñuelos hasta almojábanas, todo horneado en casa cada mañana.</p>
+                </div>
+                <!-- Tarjeta 3: Ambiente -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                    <i class="fas fa-laptop-code text-4xl text-accent-gold mb-3"></i>
+                    <h3 class="font-bold text-2xl text-cafe-dark mb-2">Zona de Productividad</h3>
+                    <p class="text-cafe-medium">WiFi de alta velocidad y mesas cómodas para tus sesiones de trabajo.</p>
+                </div>
+                <!-- Tarjeta 4: Digital -->
+                <div class="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-300">
+                    <i class="fas fa-mobile-alt text-4xl text-accent-gold mb-3"></i>
+                    <h3 class="font-bold text-2xl text-cafe-dark mb-2">Servicio Rápido</h3>
+                    <p class="text-cafe-medium">Pide y paga desde tu móvil. Recoge en la Estación Express sin esperar.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contacto - CONTACTO (Simple) -->
+        <section id="contacto" class="py-16 bg-cafe-dark text-cafe-light">
+            <div class="container mx-auto px-6 grid md:grid-cols-3 gap-8 text-center md:text-left">
+                <div>
+                    <h3 class="font-serif text-2xl text-accent-gold mb-3">Ubicación</h3>
+                    <p>Cra. 50 #70-85</p>
+                    <p>Barranquilla, Colombia</p>
+                </div>
+                <div>
+                    <h3 class="font-serif text-2xl text-accent-gold mb-3">Horario</h3>
+                    <p>Lunes a Sábado: 7:00 AM - 8:00 PM</p>
+                    <p>Domingos: Cerrado</p>
+                </div>
+                <div>
+                    <h3 class="font-serif text-2xl text-accent-gold mb-3">Contacto</h3>
+                    <p>Tel: +57 300 123 4567</p>
+                    <p>Email: hola@elrincondelcafe.co</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- PÁGINA 2: PEDIDO DIGITAL COMPLETO (Se mantiene intacta) -->
+    <div id="order-page" class="app-page hidden min-h-screen pt-6 pb-12 bg-gray-50">
+        <!-- Header Móvil del Pedido -->
+        <div class="bg-cafe-dark text-white p-4 fixed top-0 w-full z-40 flex justify-between items-center shadow-md lg:hidden">
+            <span class="font-serif font-bold">Mi Pedido</span>
+            <button onclick="navigateTo('landing')" class="text-sm bg-white/20 px-3 py-1 rounded">Volver</button>
+        </div>
+
+        <div class="container mx-auto px-4 lg:px-6 mt-12 lg:mt-20">
+            <!-- Barra Superior Pedido (Desktop) -->
+            <div class="hidden lg:flex items-center justify-between mb-8">
+                <button onclick="navigateTo('landing')" class="text-cafe-dark hover:text-accent-gold font-semibold flex items-center text-lg transition">
+                    <i class="fas fa-arrow-left mr-2"></i> Volver al Inicio
+                </button>
+                <h1 class="font-serif text-5xl text-cafe-dark">Menú Digital</h1>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8 items-start">
+                
+                <!-- COLUMNA IZQUIERDA: MENÚ -->
+                <div class="lg:col-span-2">
+                    <!-- Filtros de Categoría -->
+                    <div class="flex overflow-x-auto space-x-2 mb-6 pb-2 sticky top-16 lg:top-4 z-30 bg-gray-50">
+                        <button onclick="filterMenu('all', event)" class="cat-btn bg-cafe-dark text-white px-4 py-2 rounded-full whitespace-nowrap hover:bg-accent-gold transition shadow-sm">Todo</button>
+                        <button onclick="filterMenu('calientes', event)" class="cat-btn bg-white text-cafe-dark border border-cafe-light px-4 py-2 rounded-full whitespace-nowrap hover:bg-cafe-light transition shadow-sm">Calientes</button>
+                        <button onclick="filterMenu('frias', event)" class="cat-btn bg-white text-cafe-dark border border-cafe-light px-4 py-2 rounded-full whitespace-nowrap hover:bg-cafe-light transition shadow-sm">Frías</button>
+                        <button onclick="filterMenu('panaderia', event)" class="cat-btn bg-white text-cafe-dark border border-cafe-light px-4 py-2 rounded-full whitespace-nowrap hover:bg-cafe-light transition shadow-sm">Panadería</button>
+                        <button onclick="filterMenu('almuerzo', event)" class="cat-btn bg-white text-cafe-dark border border-cafe-light px-4 py-2 rounded-full whitespace-nowrap hover:bg-cafe-light transition shadow-sm">Almuerzo</button>
+                    </div>
+
+                    <!-- Contenedor del Menú Dinámico -->
+                    <div id="menu-container" class="space-y-10">
+                        <!-- El contenido se llena con JS -->
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA: CARRITO (Sticky) -->
+                <div class="lg:col-span-1">
+                    <div class="bg-cafe-dark p-6 rounded-xl shadow-2xl sticky top-24 text-white">
+                        <div class="flex justify-between items-center border-b border-accent-gold pb-4 mb-4">
+                            <h2 class="font-serif text-2xl text-accent-gold">Tu Pedido</h2>
+                            <span id="cart-count" class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">0</span>
+                        </div>
+                        
+                        <!-- Lista de Items en Carrito -->
+                        <div id="cart-items" class="cart-scroll space-y-3 mb-6 max-h-64 overflow-y-auto text-sm">
+                            <p class="text-center text-gray-400 italic py-4">Tu carrito está vacío.</p>
+                        </div>
+
+                        <!-- Totales -->
+                        <div class="border-t border-white/20 pt-4">
+                            <div class="flex justify-between text-lg font-bold mb-4">
+                                <span>Total</span>
+                                <span id="cart-total" class="text-accent-gold">$ 0</span>
+                            </div>
+                            <button onclick="processOrder()" class="w-full bg-accent-gold text-cafe-dark font-bold py-3 rounded-lg hover:bg-white transition shadow-lg transform hover:scale-105">
+                                Confirmar Pedido
+                            </button>
+                        </div>
+                        <p class="text-xs text-center mt-3 text-white/60"><i class="fas fa-store mr-1"></i> Recoger en Estación Express</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Alerta (Se mantiene intacto) -->
+    <div id="customAlert" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[100]">
+        <div class="bg-white p-8 rounded-xl shadow-2xl max-w-sm w-full text-center">
+            <div class="mb-4 text-accent-gold text-4xl"><i class="fas fa-check-circle"></i></div>
+            <h3 class="font-serif text-2xl text-cafe-dark mb-2 font-bold">¡Aviso!</h3>
+            <p id="alertMessage" class="mb-6 text-gray-600"></p>
+            <button onclick="closeAlert()" class="bg-cafe-dark text-white px-6 py-2 rounded-full hover:bg-accent-gold transition">Aceptar</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATOS DEL MENÚ (Se mantiene intacto) ---
+        const menuData = [
+            {
+                id: "calientes",
+                title: "Bebidas Calientes",
+                icon: "fa-mug-hot",
+                items: [
+                    { name: "Café Americano (Tinto)", price: 4500, desc: "Pequeño, intenso y clásico." },
+                    { name: "Café con Leche / Latte", price: 6500, desc: "Suave mezcla con leche vaporizada." },
+                    { name: "Cappuccino", price: 7500, desc: "Espresso, leche y mucha espuma." },
+                    { name: "Espresso", price: 5000, desc: "Concentrado de energía pura." },
+                    { name: "Chocolate Caliente", price: 7500, desc: "Tradicional en agua o leche." },
+                    { name: "Aromática / Infusión", price: 4000, desc: "Hierbas naturales relajantes." },
+                    { name: "Mocaccino", price: 10000, desc: "Café, chocolate y leche." }
+                ]
+            },
+            {
+                id: "frias",
+                title: "Bebidas Frías",
+                icon: "fa-glass-whiskey",
+                items: [
+                    { name: "Jugo Natural", price: 8000, desc: "Fruta fresca del día en agua o leche." },
+                    { name: "Gaseosa / Refresco", price: 4000, desc: "Botella personal." },
+                    { name: "Té Helado / Soda", price: 9000, desc: "Refrescante y saborizada." },
+                    { name: "Granizado de Café", price: 11500, desc: "Frappé cremoso de la casa." }
+                ]
+            },
+            {
+                id: "panaderia",
+                title: "Panadería y Repostería",
+                icon: "fa-bread-slice",
+                items: [
+                    { name: "Empanada", price: 3500, desc: "Carne, pollo o papa. Crocante." },
+                    { name: "Buñuelo", price: 4000, desc: "Grande y quesudo." },
+                    { name: "Arepa con Queso", price: 5500, desc: "Asada al momento." },
+                    { name: "Pan de Queso / Yuca", price: 3500, desc: "Horneados del día." },
+                    { name: "Almojábana", price: 4000, desc: "Tradición campesina." },
+                    { name: "Pastel de Hojaldre", price: 6500, desc: "Relleno de pollo o guayaba." },
+                    { name: "Brownie / Galleta", price: 5500, desc: "El toque dulce perfecto." },
+                    { name: "Porción de Torta", price: 9500, desc: "Chocolate, Zanahoria o Vainilla." }
+                ]
+            },
+            {
+                id: "almuerzo",
+                title: "Desayuno y Almuerzo",
+                icon: "fa-utensils",
+                items: [
+                    { name: "Desayuno Típico", price: 18000, desc: "Calentado, huevos al gusto, arepa y bebida." },
+                    { name: "Sándwich Especial", price: 22000, desc: "Pollo o Carne desmechada, vegetales y salsas." },
+                    { name: "Wrap / Bowl Saludable", price: 26000, desc: "Opción ligera y nutritiva." },
+                    { name: "Almuerzo Ejecutivo", price: 17000, desc: "Menú del día balanceado." }
+                ]
+            }
+        ];
+
+        // --- ESTADO DE LA APP ---
+        let cart = [];
+
+        // --- FUNCIONES PRINCIPALES (Se mantienen intactas) ---
+
+        function initMenu() {
+            const container = document.getElementById('menu-container');
+            // Solo renderiza si estamos en la página de orden, evitando renderizar dos veces
+            if (!container) return; 
+            container.innerHTML = '';
+
+            menuData.forEach(category => {
+                // Crear sección de categoría
+                const section = document.createElement('div');
+                section.id = `cat-${category.id}`;
+                section.className = 'menu-section animate-fade-in';
+                
+                section.innerHTML = `
+                    <h3 class="text-2xl font-bold text-cafe-dark mb-4 flex items-center border-b border-cafe-light pb-2">
+                        <i class="fas ${category.icon} mr-3 text-accent-gold"></i> ${category.title}
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        ${category.items.map((item, index) => `
+                            <div class="bg-white p-4 rounded-lg shadow hover:shadow-md transition flex justify-between items-center border-l-4 border-cafe-medium">
+                                <div>
+                                    <h4 class="font-bold text-lg text-cafe-dark">${item.name}</h4>
+                                    <p class="text-xs text-gray-500 mb-1">${item.desc}</p>
+                                    <span class="text-accent-gold font-bold">$ ${item.price.toLocaleString('es-CO')}</span>
+                                </div>
+                                <button onclick="addToCart('${item.name}', ${item.price})" class="bg-cafe-light text-cafe-dark w-10 h-10 rounded-full flex items-center justify-center hover:bg-accent-gold hover:text-white transition shadow">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(section);
+            });
+        }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartUI();
+            showAlert(`Has añadido: ${name}`);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartContainer = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            const countEl = document.getElementById('cart-count');
+
+            if (!cartContainer) return; // Salir si no estamos en la página de orden
+
+            countEl.innerText = cart.length;
+
+            if (cart.length === 0) {
+                cartContainer.innerHTML = '<p class="text-center text-gray-400 italic py-4">Tu carrito está vacío.</p>';
+                totalEl.innerText = "$ 0";
+                return;
+            }
+
+            let total = 0;
+            cartContainer.innerHTML = cart.map((item, index) => {
+                total += item.price;
+                return `
+                    <div class="flex justify-between items-center bg-white/10 p-2 rounded mb-2">
+                        <div>
+                            <p class="font-semibold">${item.name}</p>
+                            <p class="text-xs text-accent-gold">$ ${item.price.toLocaleString('es-CO')}</p>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-red-400 hover:text-red-200">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.innerText = `$ ${total.toLocaleString('es-CO')}`;
+        }
+
+        function filterMenu(categoryId, event) {
+            const sections = document.querySelectorAll('.menu-section');
+            sections.forEach(sec => {
+                const isVisible = categoryId === 'all' || sec.id === `cat-${categoryId}`;
+                sec.style.display = isVisible ? 'block' : 'none';
+                
+                // Scroll to the top of the visible section if filtering
+                if (isVisible && categoryId !== 'all') {
+                    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+            
+            // Actualizar estilos de botones
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-cafe-dark', 'text-white');
+                btn.classList.add('bg-white', 'text-cafe-dark');
+            });
+            if (event) {
+                event.target.classList.remove('bg-white', 'text-cafe-dark');
+                event.target.classList.add('bg-cafe-dark', 'text-white');
+            }
+        }
+
+        function processOrder() {
+            if (cart.length === 0) {
+                showAlert("Agrega productos antes de confirmar.");
+                return;
+            }
+            showAlert("¡Pedido enviado a cocina! Tu número es #042. Pasa a recogerlo en la Estación Express.");
+            cart = [];
+            updateCartUI();
+        }
+
+        // --- UTILIDADES DE NAVEGACIÓN Y ALERTAS (Se mantienen intactas) ---
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.app-page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(pageId + '-page').classList.remove('hidden');
+            window.scrollTo(0,0);
+            
+            const navbar = document.getElementById('navbar');
+            if(pageId === 'order') {
+                navbar.classList.add('hidden');
+                // Al entrar a la página de orden, inicializar el menú y el carrito
+                initMenu(); 
+                updateCartUI(); 
+            } else {
+                navbar.classList.remove('hidden');
+            }
+        }
+
+        function navigateHome(e, hash) {
+            if(document.getElementById('landing-page').classList.contains('hidden')) {
+                // Si estamos en la página de orden, navegamos primero a landing
+                e.preventDefault();
+                navigateTo('landing');
+                setTimeout(() => {
+                    const el = document.querySelector(hash);
+                    if(el) el.scrollIntoView({behavior: 'smooth'});
+                }, 100);
+            } else {
+                // Si ya estamos en landing, solo scroll
+                const el = document.querySelector(hash);
+                if(el) el.scrollIntoView({behavior: 'smooth'});
+            }
+        }
+
+        function showAlert(msg) {
+            document.getElementById('alertMessage').innerText = msg;
+            document.getElementById('customAlert').classList.remove('hidden');
+            document.getElementById('customAlert').classList.add('flex');
+        }
+
+        function closeAlert() {
+            document.getElementById('customAlert').classList.add('hidden');
+            document.getElementById('customAlert').classList.remove('flex');
+        }
+
+        // Iniciar al cargar la página (para asegurar que el menú se renderice la primera vez si se va directamente a /order)
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializa el menú y el carrito si ya estamos en la página de pedido (ej. después de un refresh)
+            if (!document.getElementById('landing-page').classList.contains('hidden')) {
+                // Asegurar que el botón de 'Todo' esté seleccionado por defecto
+                const defaultFilterButton = document.querySelector('.cat-btn');
+                if (defaultFilterButton) {
+                    defaultFilterButton.classList.add('bg-cafe-dark', 'text-white');
+                    defaultFilterButton.classList.remove('bg-white', 'text-cafe-dark');
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
